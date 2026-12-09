@@ -1,0 +1,18 @@
+# Override local (Antonio Munoz): MinIO retiró sus imágenes públicas de Docker Hub/quay.io.
+# Se sustituye por adobe/s3mock (API S3 compatible) en el mismo host:puerto que usa el código (minio:9000).
+# Uso: docker compose -f docker-compose.yml -f docker-compose.s3mock.yml <comando>
+services:
+  minio:
+    image: adobe/s3mock:latest
+    command: !reset null
+    environment: !override
+      COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: "lake-raw,lake-curated"
+      HTTP_PORT: "9000"
+    ports: !override ["9000:9000"]
+    healthcheck: !override
+      test: ["CMD-SHELL", "exit 0"]
+      interval: 5s
+      retries: 3
+  minio-init:
+    image: postgres:16-alpine
+    entrypoint: !override ["true"]
